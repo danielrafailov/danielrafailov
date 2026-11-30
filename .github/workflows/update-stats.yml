@@ -1,0 +1,30 @@
+name: Update GitHub stats card
+
+on:
+  schedule:
+    - cron: "0 6 * * *"   # daily, 06:00 UTC
+  workflow_dispatch:       # "Run workflow" button
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate card
+        env:
+          GH_TOKEN: ${{ secrets.STATS_TOKEN }}
+          GH_USER: danielrafailov
+          OUT: github-stats.svg
+        run: python3 scripts/generate_stats.py
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add github-stats.svg
+          if ! git diff --cached --quiet; then
+            git commit -m "Update GitHub stats card"
+            git push
+          fi
